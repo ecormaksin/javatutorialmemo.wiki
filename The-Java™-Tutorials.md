@@ -1,1 +1,1 @@
-[Trails Covering the Basics]
+[[Trails Covering the Basics]]

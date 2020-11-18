@@ -1,1 +1,1 @@
-Welcome to the javatutorialmemo wiki!
+[Trails Covering the Basics]

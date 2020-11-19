@@ -1,4 +1,6 @@
-# Static Initialization Blocks
+# Initializing Fields
+
+## Static Initialization Blocks
 
 `static initialization block（静的初期化ブロック）`は何個でも持たせることができる。ランタイムのシステムはソースコードに記述された順序で静的初期化ブロックが呼ばれることを保証する。
 
@@ -6,12 +8,12 @@
 
 プライベートな静的メソッドが静的ブロックより優れているのは、クラス変数を再初期化する必要がある場合に後から再利用できること。
 
-# Initializing Instance Members
+## Initializing Instance Members
 
 インスタンス変数を初期化するコンストラクターの代替方法として2つある。
 
 1. `Initializer Block（初期化ブロック）`
-2.  `Final Method（ファイナル メソッド）`
+2. `Final Method（ファイナル メソッド）`
 
 Javaコンパイラーは初期化ブロックをすべてのコンストラクターへコピーする。そのため、このアプローチは複数のコンストラクター間でコードブロックを共有するために使われる。
 

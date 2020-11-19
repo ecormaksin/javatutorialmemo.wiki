@@ -1,4 +1,6 @@
-# Variable Names（変数名）
+# Declaring Member Variables
+
+## Variable Names（変数名）
 
 フィールド、ローカル変数、パラメーターの変数名は、すべて`Learning Basics`の`Variables`-`Naming`の命名規則に従う。
 

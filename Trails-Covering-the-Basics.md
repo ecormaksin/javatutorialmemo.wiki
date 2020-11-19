@@ -1,3 +1,5 @@
+# Trails Covering the Basics
+
 * [[Getting Started]]
   * [[The Java Technology Phenomenon]]
 * [[Learning the Java Language]]

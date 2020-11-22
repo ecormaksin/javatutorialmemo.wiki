@@ -77,7 +77,7 @@ OuterClass.InnerClass innerObject = outerObject.new InnerClass();
 
 インナー クラスの特殊な形態2つ: [[Local Classes]](Local-Classes.md) と [[Anonymous-Classes]](Anonymous-Classes.md)
 
-## Shadowing
+## Shadowing（隠蔽）
 
 内部クラスに外部クラスと同じ名前の型の定義があると、内部クラスの定義が外部クラスの定義を隠してしまう。
 

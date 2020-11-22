@@ -22,3 +22,5 @@
         * [[Controlling Access to Members of a Class]]
         * [[Initializing Fields]]
       * [[Nested Classes]]
+        * [[Inner Class Example]]
+        * [[Local Classes]]

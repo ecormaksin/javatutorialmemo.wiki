@@ -24,3 +24,4 @@
       * [[Nested Classes]]
         * [[Inner Class Example]]
         * [[Local Classes]]
+        * [[Anonymous Classes]]

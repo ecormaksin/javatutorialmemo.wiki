@@ -124,3 +124,30 @@ staticメンバーを定義できないという点で、ローカル クラス�
 
 例）以下のコードは、メソッド`EnglishGoodbye.sayGoodbye`がstaticで定義されているのでコンパイルできない。コンパイラーは次のようなエラーを生成する`"modifier 'static' is only allowed in constant variable declaration"`。
 
+```java
+public void sayGoodbyeInEnglish() {
+  class EnglishGoodbye {
+    public static void sayGoodbye() {
+      System.out.println("Bye bye");
+    }
+  }
+  EnglishBoodbye.sayGoodbye();
+}
+```
+
+ローカル クラスは定数としてstaticなメンバーを持つことができる。
+
+例）
+
+```java
+  public void sayGooodbyeInEnglish() {
+    class EnglishGoodbye {
+      public static final String farewell = "Bye bye";
+      public void sayGoodbye() {
+        System.out.println(farewell);
+      }
+    }
+    EnglishGoodbye myEnglishGoodbye = new EnglishGoodbye();
+    myEnglishGoodbye.sayGoodbye();
+  }
+```

@@ -106,3 +106,25 @@ SNSアプリのメンバーは`List<Person>`のインスタンスに保存され
     printPersons(roster, new CheckPersonElig)
   }
 ```
+
+このアプローチは多少扱いやすくはなっている。`Person`クラスの構造を変更した場合でも、メソッドを書き直す必要がない。しかし、追加のコード（インターフェイスと実行したい検索に対するローカル クラス）が必要になる。`CheckPersonEligibleForSelectiveService`はインターフェイスを実装しているので、ローカル クラスの代わりに匿名クラスを使ってクラス作成を不要にできる。
+
+### Approach 4: Specify Search Criteria Code in an Anonymous Class
+
+```java
+  printPersons(
+      roster,
+      new CheckPerson() {
+        public boolean test(Person p) {
+          return p.getGender == Person.Sex.MALE
+            && p.getAge() >= 18
+            && p.getAge() <= 25;
+        }
+      }
+  );
+```
+
+このアプローチはそれぞれの検索のために新しいクラスを作成する必要がないので、コード量は減る。しかし、`CheckPerson`インターフェイスがメソッド1つだけであることを考えると、まだコード量が多い。この場合に、匿名クラスの代わりにラムダ式を使うことができる。
+
+### Approach 5: Specify Search Criteria Code
+

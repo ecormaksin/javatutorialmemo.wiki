@@ -89,4 +89,20 @@ SNSアプリのメンバーは`List<Person>`のインスタンスに保存され
       }
     }
   }
+
+  interface CheckPerson {
+    boolean test(Person p);
+  }
+
+  class CheckPersonEligibleForSelectiveService implements CheckPerson {
+    public boolean test(Person p) {
+      return p.gender == Person.Sex.MALE &&
+        p.getAge() >= 18 &&
+        p.getAge() <= 25;
+    }
+  }
+
+  public static void main(String... args) {
+    printPersons(roster, new CheckPersonElig)
+  }
 ```

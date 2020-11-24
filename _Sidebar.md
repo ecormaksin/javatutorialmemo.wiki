@@ -25,3 +25,4 @@
         * [[Inner Class Example]]
         * [[Local Classes]]
         * [[Anonymous Classes]]
+        * [[Lambda Expressions]]

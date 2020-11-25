@@ -102,8 +102,10 @@ SNSアプリのメンバーは`List<Person>`のインスタンスに保存され
     }
   }
 
+  // ...
+
   public static void main(String... args) {
-    printPersons(roster, new CheckPersonElig)
+    printPersons(roster, new CheckPersonEligibleForSelectiveService());
   }
 ```
 
@@ -126,5 +128,70 @@ SNSアプリのメンバーは`List<Person>`のインスタンスに保存され
 
 このアプローチはそれぞれの検索のために新しいクラスを作成する必要がないので、コード量は減る。しかし、`CheckPerson`インターフェイスがメソッド1つだけであることを考えると、まだコード量が多い。この場合に、匿名クラスの代わりにラムダ式を使うことができる。
 
-### Approach 5: Specify Search Criteria Code
+### Approach 5: Specify Search Criteria Code with a Lambda Expression
 
+`CheckPerson`インターフェイスは`関数型インターフェイス`。関数型インターフェイスは単一の抽象メソッドを持つあらゆるインターフェイスのこと。（関数型インターフェイスは1つ以上のデフォルト メソッドやstaticなメソッドを持っている場合がある。）関数型インターフェイスは単一の抽象メソッドのみを持つので、実装する時に名前を省略できる。この時、匿名クラスの式を使う代わりに、ラムダ式を使うことができる。
+
+```java
+  printPersons(
+    roster,
+    (Person p) -> p.getGender() == Person.Sex.MALE
+      && p.getAge() >= 18
+      && p.getAge() <= 25
+  );
+```
+
+インターフェイス`CheckPerson`を使っている箇所で、標準的な関数型インターフェイスを使うことができる。そのことにより、さらにコード量を減らせる。
+
+### Approach 6: Use Standard Functional Interfaces with Lambda Expressions
+
+`CheckPerson`インターフェイスの`test`メソッドは、引数を1つ受け取り`boolean`を返す。このようなメソッドは非常にシンプルで、わざわざ定義する価値はあまりない。そのため、JDKはいくつかの標準的な関数型インターフェイスを`java.util.function`パッケージに定義している。
+
+例えば、`CheckPerson`の代わりに`Predicate<T>`インターフェイスを使える。このインターフェイスはメソッド`boolean test(T t);`を持っている。
+
+```java
+  interface Predicate<T> {
+    boolean test(T t);
+  }
+```
+
+`Predicate<T>`インターフェイスはジェネリック インターフェイスの例。ジェネリックな型は1つ以上の型パラメーターを`<>`内に指定する。このインターフェイスは型パラメーター`T`を1つだけ持つ。ジェネリック型を実際の型引数で定義または初期化する時、パラメーター化された型を持つ。例えば、パラメーター化された型`Predicate<Person>`は次のようになる。
+
+```java
+  interface Predicate<Person> {
+    boolean test(Person t);
+  }
+```
+
+このパラメーター化された型は、`CheckPerson.boolean test(Person p)`と同じ戻り値型とパラメーターを持つメソッドを含んでいる。そのため、次のメソッド例のように`CheckPerson`を`Predicate<T>`に置き換えられる。
+
+```java
+  public static void printPersonsWithPredicate(
+    List<Person> roster, Predicate<Person> tester) {
+
+    for (Person p : roster) {
+      if (tester.test(p)) {
+        p.printPerson();
+      }
+    }
+  }
+```
+
+結果的に`Approach 3: Specify Search Criteria Code in a Local Class`で`printPersons`を呼び出した時と、この`printPersonsWithPredicate`メソッドの呼び出しは同じになる。
+
+```java
+  printPersonsWithPredicate(
+    roster,
+    p -> p.getGender() == Person.Sex.MALE
+      && p.getAge() >= 18
+      && p.getAge() <= 25
+  );
+```
+
+このような箇所以外でもラムダ式を使うことができる。次のアプローチではラムダ式を使う別の方法を示す。
+
+### Approach 7: Use Lambda Expressions Throughout Your Application
+
+`printPerson`メソッドを呼び出す代わりに、`tester`によって規定された基準を満たす`Person`インスタンスに異なるアクションの実行を指定できる。
+
+このアクションをラムダ式で規定できる。`printPerson`と同様のラムダ式（`Person`型のオブジェクトを1つ引数に持ち、返り値はvoid）を作りたいとする。ラムダ式を使うためには、関数型インターフェイスを実装する必要がある。この場合、`Person`型の引数を1つ受け取り、voidを返す抽象メソッドを持つ関数型インターフェイスが必要になる。``

@@ -342,3 +342,80 @@ JavaFXのHelloWorld.javaの例で、匿名クラスをラムダ式に置き換�
 - `()`で囲まれたカンマ区切りのパラメーターのリスト。`CheckPerson.test`メソッドは`Person`クラスのインスタンスを表す`p`のパラメーター1つを受け取る。</br>**注釈**: ラムダ式ではパラメーターのデータ型を省略できる。パラメーターが1つの場合は`()`も省略できる。
 - 矢印のトークン `->`
 - 本体。単一式やステートメントのブロックで構成される。単一式の場合はJavaのランタイムがその式を評価して値を返す。`return`ステートメントは式ではないので、ラムダ式では大括弧`{}`で囲む必要がある。戻り値が`void`のメソッドは`{}`で囲む必要はない。
+
+ラムダ式はメソッド定義のように見えることが多い。ラムダ式を匿名メソッドと考えることもできる。
+
+次の`Calculator`は、1つ以上のパラメーターを受け取るラムダ式の例。
+
+```java
+public class Calculator {
+
+  interface IntegerMath {
+    int operation(int a, int b);
+  }
+
+  public int operateBinary(int a, int b, IntegerMath op) {
+    return op.operation(a, b);
+  }
+
+  public static void main(String... args) {
+
+    Calculator myApp = new Calculator();
+    IntegerMath addition = (a, b) -> a + b;
+    IntegerMath subtraction = (a, b) -> a - b;
+    System.out.println("40 + 2 = " + myApp.operateBinary(40, 2, addition));
+    System.out.println("20 - 10 = " + myApp.operateBinary(20, 10, subtraction));
+  }
+}
+```
+
+## Accessing Local Variables of the Enclosing Scope
+
+ローカル クラスや匿名クラスと同様、ラムダ式は値を捕捉する。
+しかし、ローカル クラスや匿名クラスと違って、隠蔽の問題は発生しない。
+スーパー タイプからいかなる名前も継承しないし、新たなスコープを導入することもない。
+ラムダ式の定義は、取り囲まれた環境にあると解釈される。
+
+```java
+import java.util.function.Consumer;
+
+public class LambdaScopeTest {
+
+  public int x = 0;
+
+  class FirstLevel {
+
+    public int x = 1;
+
+    void methodInFirstLevel(int x) {
+
+      // 次のステートメントは「ステートメントA」でコンパイル エラーになる。
+      // "local variables referenced from a lambda expression must be final or effectively final"
+
+      // x = 99;
+
+      Consumer<Integer> myConsumer = (y) ->
+      {
+        System.out.println("x = " + x); // x = 23 // ステートメントA
+        System.out.println("y = " + y); // y = 23
+        System.out.println("this.x = " + this.x); // this.x = 1
+        System.out.println("LambdaScopeTest.this.x = " + LambdaScopeTest.this.x); // LambdaScopeTest.this.x = 0
+      };
+
+      myConsumer.accept(x);
+    }
+  }
+
+  public static void main(String... args) {
+    LambdaScopeTest st = new LambdaScopeTest();
+    LambdaScopeTest.FirstLevel fl = st.new FirstLevel();
+    fl.methodInFirstLevel(23);
+  }
+}
+```
+
+ラムダ式`myConsumer`の定義で使っている`y`を`x`に置き換えると、ラムダ式は新しいスコープを作らないのでコンパイル エラーが発生する。"variable x is already defined in method methodInFirstLevel(int)"そのため、外部スコープのフィールド・メソッド・変数へ直接アクセスできる。
+
+## Target Typing
+
+

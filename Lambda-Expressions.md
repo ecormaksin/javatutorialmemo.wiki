@@ -194,4 +194,151 @@ SNSアプリのメンバーは`List<Person>`のインスタンスに保存され
 
 `printPerson`メソッドを呼び出す代わりに、`tester`によって規定された基準を満たす`Person`インスタンスに異なるアクションの実行を指定できる。
 
-このアクションをラムダ式で規定できる。`printPerson`と同様のラムダ式（`Person`型のオブジェクトを1つ引数に持ち、返り値はvoid）を作りたいとする。ラムダ式を使うためには、関数型インターフェイスを実装する必要がある。この場合、`Person`型の引数を1つ受け取り、voidを返す抽象メソッドを持つ関数型インターフェイスが必要になる。``
+このアクションをラムダ式で規定できる。`printPerson`と同様のラムダ式（`Person`型のオブジェクトを1つ引数に持ち、返り値はvoid）を作りたいとする。ラムダ式を使うためには、関数型インターフェイスを実装する必要がある。この場合、`Person`型の引数を1つ受け取り、voidを返す抽象メソッドを持つ関数型インターフェイスが必要になる。`Consumer<T>`インターフェイスは、この性質を備えた`void accept(T t)`メソッドを持っている。以下のメソッドは`p.printPerson()`を、`accept`メソッドを呼び出す`Consumer<Person>`インスタンスで置き換えている。
+
+```java
+  public static void processPersons(
+    List<Person> roster,
+    Predicate<Person> tester,
+    Consumer<Person> block) {
+      for (Person p : roster) {
+        if (tester.test(p)) {
+          block.accept(p);
+        }
+      }
+  }
+```
+
+結果として、次のメソッド呼び出しは`Approach 3: Specify Search Criteria Code in a Local Class`で`printPersons`を呼び出した時と同じになる。
+
+```java
+  processPersons(
+    roster,
+    p -> p.getGender() == Person.Sex.MALE
+      && p.getAge() >= 18
+      && p.getAge() <= 25,
+    p -> p.printPerson()
+  );
+```
+
+メンバーのプロフィールを出力すること以上のアクションを実行したい場合はどうすればよいだろう？メンバーのプロフィールを検証したり、連絡先を検索したりしたいとする。この場合、値を返す抽象メソッドを備えた関数型インターフェイスが必要になる。`Function<T, R>`インターフェイスはメソッド`R apply(T t`を持っている。次のメソッドはパラメーター`mapper`によって規定されたデータを検索し、パラメーター`block`によって規定されたアクションを検索されたデータに対して実行する。
+
+```java
+  public static void processPersonsWithFunction(
+    List<Person> roster,
+    Predicate<Person> tester,
+    Function<Person, String> mapper,
+    Consumer<String> block) {
+
+    for (Person p : roster) {
+      if (tester.test(p)) {
+        String data = mapper.apply(p);
+        block.accept(data);
+      }
+    }
+  }
+```
+
+次のメソッドは、`roster`（名簿）内の義務兵役（Selective Service ）の条件に適合するメンバーからメール アドレスを検索し、出力する。
+
+```java
+  processPersonsWithFunction(
+    roster,
+    p -> p.getGender() == Person.Sex.MALE
+      && p.getAge() >= 18
+      && p.getAge() <= 25,
+    p -> p.getEmailAddress(),
+    email -> System.out.println(email)
+  );
+```
+
+### Approach 8: Use Generics More Extensively
+
+次のコードはあらゆるデータ型の要素を含む集合をパラメーターとして受け取る汎用的なバージョン。
+
+```java
+  public static <X, Y> void processElements (
+    Iterable<X> source,
+    Predicate<X> tester,
+    Function<X, Y> mapper,
+    Consumer<Y> block) {
+
+    for (X p : source) {
+      if (tester.test(p)) {
+        Y data = mapper.apply(p);
+        block.accept(data);
+      }
+    }
+  }
+```
+
+義務兵役に適合するメンバーのメール アドレスを出力するためには、`processElements`メソッドを次のように呼び出す。
+
+```java
+  processElements(
+    roster,
+    p -> p.getGender() == Person.Sex.MALE
+      && p.getAge() >= 18
+      && p.getAge() <= 25,
+    p -> p.getEmailAddress(),
+    email -> System.out.println(email)
+  );
+```
+
+上記のアクションを集合操作（aggregate operation）で置き換えられる。
+
+### Approach 9: Use Aggregate Operations That Accept Lambda Expressions as Parameters
+
+```java
+  roser
+    .stream()
+    .filter(
+      p -> p.getGender() == Person.Sex.MALE
+        && p.getAge() >= 18
+        && p.getAge() <= 25)
+    .map(p -> p.getEmailAddress())
+    .forEach(email -> System.out.println(email));
+```
+
+以下の表は`processElements`メソッドのそれぞれの操作と集合操作を対応づけたもの。
+
+| `processElements`の操作 | 集合操作 |
+| --- | --- |
+| オブジェクトの発生元を取得する | Stream<E> stream() |
+| `Predicate`オブジェクトに該当するオブジェクトを絞り込む | Stream<T> filter(Predicate<? super T> predicate) |
+| オブジェクトを`Function`オブジェクトによって規定された別の値へマッピングする | <R> Stream<R> map(Function<? super T, ? extends R> mapper) |
+| `Consumer`オブジェクトによって規定されたアクションを実行する | void forEach(Consumer<? super T> action) |
+
+集合操作は直接集合から操作するのではなく、ストリームから要素を処理する。（そのため最初に`stream`メソッドが呼び出されている。）`stream`は要素の連続。集合と違って、要素を格納するデータ構造ではない。代わりに、ストリームは集合のようなデータの発生元から、パイプラインを通じて値を伝達する。`pipeline`はストリーム操作の連続。前述の例だと`filter-map-forEach`。加えて集合操作は一般的にラムダ式をパラメーターとして受け取る。そのため振る舞いをカスタマイズできる。
+
+集合操作に関する詳細な検討は[[Aggregate Operations]]を参照のこと。
+
+## Lambda Expressions in GUI Applications
+
+GUIのアプリケーションでキーボード操作・マウス操作・スクロール操作のようなイベントを処理するためには、イベントハンドラーを作るのが典型的。その際、特定のインターフェイスの実装も含まれる。多くの場合、イベント ハンドラーのインターフェイスは関数型インターフェイス。単一のメソッドのみを持っている傾向にある。
+
+JavaFXのHelloWorld.javaの例で、匿名クラスをラムダ式に置き換えられる。
+
+```java
+  btn.setOnAction(new EventHandler<ActionEvent>() {
+
+    @Override
+    public void handle(ActionEvent event) {
+      System.out.println("Hello World!");
+    }
+  });
+
+  // ...
+
+  btn.setOnAction(
+    event -> System.out.println("Hello World!");
+  );
+```
+
+## Syntax of Lambda Expressions
+
+ラムダ式の構成要素
+
+- `()`で囲まれたカンマ区切りのパラメーターのリスト。`CheckPerson.test`メソッドは`Person`クラスのインスタンスを表す`p`のパラメーター1つを受け取る。</br>**注釈**: ラムダ式ではパラメーターのデータ型を省略できる。パラメーターが1つの場合は`()`も省略できる。
+- 矢印のトークン `->`
+- 本体。単一式やステートメントのブロックで構成される。単一式の場合はJavaのランタイムがその式を評価して値を返す。`return`ステートメントは式ではないので、ラムダ式では大括弧`{}`で囲む必要がある。戻り値が`void`のメソッドは`{}`で囲む必要はない。

@@ -26,3 +26,4 @@
         * [[Local Classes]]
         * [[Anonymous Classes]]
         * [[Lambda Expressions]]
+          * [[Method References]]

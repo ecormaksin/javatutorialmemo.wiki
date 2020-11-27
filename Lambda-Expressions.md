@@ -418,4 +418,69 @@ public class LambdaScopeTest {
 
 ## Target Typing
 
+ラムダ式の型をどうやって決めるか？既存の例を思い出してみよう。
+
+```java
+  p -> p.getGender() == Person.Sex.MALE
+    && p.getAge() >= 18
+    && p.getAge() <= 25
+```
+
+このラムダ式は次の2つのメソッドで使われた。
+
+- `Approach 3: Specify Search Criteria Code in a Local Class`の`public static void printPersons(List<Person> roster, CheckPerson tester)`
+- `Approach 6: Use Standard Functional Interfaces with Lambda Expressions`の`public void printPersonsWithPredicate(List<Person> roster, Predicate<Person> tester)`
+
+Javaランタイムが`printPersons`メソッドを呼び出す時、`CheckPerson`というデータ型を期待している。しかし、`printPersonsWithPredicate`メソッドを呼び出す時は、`Predicate<Person>`というデータ型を期待している。これらのメソッドが期待しているデータ型のことを`target type（ターゲット型）`と呼ぶ。ラムダ式の型を決めるために、Javaコンパイラーはコンテキストのターゲット型やラムダ式が使われている状況を活用する。ラムダ式が使えるのは、Javaコンパイラーがターゲット型を決められる状況の時だけ。
+
+- 変数の宣言
+- 代入
+- return文
+- 配列の初期化
+- メソッドやコンストラクターの引数
+- ラムダ式の本体
+- 条件式、`?:`
+- キャスト式
+
+### Target Types and Method Arguments
+
+メソッドの引数に関して、Javaコンパイラーは他に2つの言語機能（オーバーロード（overload resolution）と型引数の推論(type argument inference)）を使ってターゲット型を決める。
+
+次の2つの関数型インターフェイス（`java.lang.Runnable`と`java.util.concurrent.Callable<V>`）を見てみよう。
+
+```java
+  public interface Runnable {
+    void run();
+  }
+
+  public interface Callable<V> {
+    V call();
+  }
+```
+
+`Runnable.run`メソッドは値を返さない。一方、`Callable<V>.call`は値を返す。
+
+`invoke`メソッドを次のようにオーバーロードしているとする。
+
+```java
+  void invoke(Runnable r) {
+    r.run();
+  }
+
+  <T> T invoke(Callable<T> c) {
+    return c.call();
+  }
+```
+
+次のステートメントでは、どちらのメソッドが呼び出されるだろうか？
+
+```java
+  String s = invoke(() -> "done");
+```
+
+メソッドは値を返すので、`invoke(Callable<T>)`メソッドが呼び出される。この場合、ラムダ式`() -> "done"`の型は`Callable<T>`になる。
+
+## Serialization
+
+ターゲット型とその捕捉された引数が直列化可能であれば、ラムダ式を直列化できる。しかし、インナー クラスと同様、ラムダ式の直列化は極めて非推奨となっている。
 

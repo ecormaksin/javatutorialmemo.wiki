@@ -27,3 +27,4 @@
         * [[Anonymous Classes]]
         * [[Lambda Expressions]]
           * [[Method References]]
+        * [[When to Use Nested Classes, Local Classes, Anonymous Classes, and Lambda Expressions]]

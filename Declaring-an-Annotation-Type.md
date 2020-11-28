@@ -31,3 +31,36 @@ public class Generation3List extends Generation2List {
   String[] reviewers();
 }
 ```
+
+使用方法の例）
+
+```java
+@ClassPreamble (
+  author = "John Doe",
+  date = "3/17/2002",
+  currentRevision = 6,
+  lastModified = "4/12/2004",
+  lastModifiedBy = "Jane Doe",
+  reviewers = {"Alice", "Bob", "Cindy"}
+)
+public class Generation3List extends Generation2List {
+  // クラスのコードはここから
+}
+```
+
+---
+
+**注釈**
+`@ClassPreamble`の情報をJavadocで生成されたドキュメントに出力するためには、`@Documented`アノテーションが必要になる。
+
+---
+
+```java
+// @Documentedを使うためにこれをインポートする
+import java.lang.annotation.*;
+
+@Documented
+@interface ClassPreamble {
+  // アノテーション要素の定義
+}
+```

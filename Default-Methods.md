@@ -161,6 +161,7 @@ public class SortByRankThenSuit implements Comparator<Card> {
   myDeck.shuffle();
   myDeck.sort(new SortByRankThenSuit());
 ```
+
 ただし、このアプローチは冗長。
 `どのように`並べ替えたいのかではなく、`何を`並べ替えたいのかを指定する方がよい。
 

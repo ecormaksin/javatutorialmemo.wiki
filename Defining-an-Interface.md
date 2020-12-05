@@ -34,4 +34,3 @@ public interface GroupedInterface extends Interface1, Interface2, Interface3 {
 メソッドはすべて暗黙的に`public`なので修飾子を省略できる。
 
 定数を定義できる。インターフェイスで定義されるすべての定数は暗黙的に`public static final`。この修飾子も省略できる。
-

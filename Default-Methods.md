@@ -236,3 +236,5 @@ public class SortByRankThenSuit implements Comparator<Card> {
       .thenComparing(Comparator.comparing(Card::getSuit))
   );
 ```
+
+自分でライブラリを作る際は、デフォルト メソッド・静的メソッド・ラムダ式・メソッド参照でインターフェイスを拡張して、より表現力の高いメソッドにする。そうすれば、そのインターフェイスを使うプログラマーが「そのメソッドがどのように呼び出されているか」を見ることで機能をすぐ推測できる。

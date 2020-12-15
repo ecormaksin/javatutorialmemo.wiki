@@ -75,3 +75,51 @@ public class Pegasus extends Horse implements Flyer, Mythical {
   }
 }
 ```
+
+- 他の候補によってすでにオーバーライドされているメソッドは無視される。この状況はスーパータイプが共通の祖先を共有している時に発生する。
+
+```java
+public interface Animal {
+  default public String identifyMyself() {
+    return "I am an animal.";
+  }
+}
+public interface EggLayer extends Animal {
+  default public String identifyMyself() {
+    return "I am able to lay eggs.";
+  }
+}
+public interface FireBreather extends Animal {}
+public class Dragon implements EggLayer, FireBreather {
+  public static void main(String... args) {
+    Dragon myApp = new Dragon();
+    System.out.println(myApp.identifyMyself()); // → I am able to lay eggs.
+  }
+}
+```
+
+2つ以上のデフォルト メソッドが衝突したり、デフォルト メソッドが抽象メソッドと衝突した場合、コンパイル エラーになる。そのため、明示的にスーパータイプのメソッドを無効にしなければならない。
+
+例）
+
+```java
+public interface OperateCar {
+  // ...
+  default public int startEngine(EncryptedKey key) {
+    // 実装
+  }
+}
+public interface FlyCar {
+  // ...
+  default public int startEngine(EncryptedKey key) {
+    // 実装
+  }
+}
+public class FlyingCar implements OperateCar, FlyCar {
+  // ...
+  public int startEngine(EncryptedKey key) {
+    FlyCar.super.startEngine(key);
+    OperateCar.super.startEngine(key);
+  }
+}
+```

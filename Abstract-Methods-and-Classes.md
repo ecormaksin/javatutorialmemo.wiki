@@ -46,3 +46,13 @@
 - 関係のないクラスにインターフェイスを実装させたい。例えば、`Comparable`や`Cloneable`は多くの無関係なクラスで実装されている。
 - 特定のデータ型の振る舞いを明示したいが、誰がその振る舞いを実装するかについては関心がない。
 - 型の多重継承を利用したい。
+
+JDKにおける抽象クラスの例はコレクション フレームワークの一部である`AbstractMap`。そのサブクラス（`HashMap`, `TreeMap`, `ConcurrentHashMap`を含む）は`AbstractMap`で定義されている多くのメソッドを共有している。（`get`, `put`, `isEmpty`, `containsKey`, `containsValue`を含む）
+
+## When an Abstract Class Implements an Interface
+
+抽象クラスがインターフェイスを実装する場合、すべてのメソッドを実装する必要はない。
+
+## Class Members
+
+抽象クラスは静的フィールドと静的メソッドを持つことができる。それらの静的メンバーをクラス参照で使うことができる。（例: `AbstractClass.staticMethod()`）

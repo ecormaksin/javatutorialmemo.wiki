@@ -45,3 +45,78 @@ toRealPathメソッドは存在しているファイルの実際のパスを返�
 - Pathに余分な要素（"."や"<ディレクトリー>/.."）が含まれている場合、それらの要素が除去されたパスを返す。
 
 ファイルが存在しない、またはアクセスできない場合、このメソッドは例外をスローする。
+
+## Joining Two Paths
+
+resolveメソッドを使ってパスを結合できる。ルート要素を含まない部分的なパスを渡すと、元のパスに付加される。
+
+```java
+  // Solaris
+  Path p1 = Paths.get("/home/joe/foo");
+  // 結果は /home/joe/foo/bar になる。
+  System.out.format("%s%n", p1.resolve("bar"));
+
+  // Microsoft Windows
+  Path p1 = Paths.get("C:\\home\\joe\\foo");
+  // 結果は C:\home\joe\foo\bar になる。
+  System.out.format("%s%n", p1.resolve("bar"));
+```
+
+絶対パスをresolveメソッドへ渡すと、渡したパスが返される。
+
+```java
+  // 結果は /home/joe になる
+  Paths.get("foo").resolve("/home/joe");
+```
+
+## Creating a Path Between Two Paths
+
+1つの場所から別の場所へパスを構築するにはrelativizeメソッドが使える。このメソッドは、元のパスから始まり、受け渡された場所で終わるパスを構築する。新しいパスは元のパスに対して相対的。
+
+例）
+
+```java
+  Path p1 = Paths.get("joe");
+  Path p2 = Paths.get("sally");
+```
+
+他の情報がない状態だと、joeとsallyはツリー構造の同じ階層にあると仮定される。joeからsallyへ移動しようと思ったら、まず上の階層へ移動してからsallyへ移動すると考えるだろう。
+
+```java
+  // 結果は ../sally になる
+  Paht p1_to_p2 =  p1.relativize(p2);
+  // 結果は ../joe になる
+  Path p2_to_p1 = p2.relativize(p1);
+```
+
+より難しい例）
+
+```java
+  Path p1 = Paths.get("home");
+  Path p3 = Paths.get("home/sally/bar");
+  // 結果は sally/bar になる
+  Path p1_to_p3 = p1.relativize(p3);
+  // 結果は ../.. になる
+  Path p3_to_p1 = p3.relativize(p1);
+```
+
+パスの1つのみがルート要素を含んでいる場合、相対パスを構築できない。2つのパスが両方ともルート要素を含んでいる場合、相対パスを構築できるかどうかはシステムに依存する。
+
+## Comparing Two Paths
+
+Pathクラスはequalsメソッドをサポートしている。startsWithとendWithメソッドは、パスが特定のパスで始まるか／終わるかを判定できる。
+
+PathクラスはIterableインターフェイスを実装している。iteratorメソッドはパスの中の名前の要素を繰り返すことのできるオブジェクトを返す。返される最初の要素はディレクトリー ツリーのルートにもっとも近い。次のコード スニペットはあるパスを繰り返してそれぞれの名前の要素を出力する。
+
+```java
+  Path path = ...;
+  for (Path name: path) {
+    System.out.println(name);
+  }
+```
+
+Pathクラスはまた、Comparableインターフェイスを実装している。並べ替えに便利なcompareToメソッドを使ってPathオブジェクトを比較できる。
+
+PathオブジェクトをCollectionへ格納できる。
+
+2つのPathオブジェクトが同じファイルの位置を示しているかを検証したい時は、isSameFileメソッドを使える。

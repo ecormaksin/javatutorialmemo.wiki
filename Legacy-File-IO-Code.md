@@ -13,3 +13,9 @@ Java SE7より前までは、`java.io.File`クラスがファイルI/Oで使わ�
 - ファイル ツリーを再帰的に検索して、シンボリック リンクが循環している場合に適切に応答する信頼性のあるコードを書けなかった。
 
 java.io.Fileを使ったレガシー コードを、java.nio.file.Pathの機能を利用したコードに最小限のコストで書き換えるには、File#toPath()（FileからPathへの変換）、Path#toFile()（逆向きの変換）を使う。
+
+## Mapping java.io.File Functionality to java.nio.file
+
+java.nio.fileパッケージの豊富な機能を使うために、前述のアプローチを採りたくない、あるいは要件として不十分な場合はファイルI/O部分のコードを書き換える必要がある。
+
+2つのAPI間には1対1の対応関係はないが、表が全般的な考え方を示している。

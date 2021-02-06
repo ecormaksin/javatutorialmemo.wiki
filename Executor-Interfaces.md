@@ -1,0 +1,34 @@
+# Executor Interfaces
+
+`java.util.concurrent`パッケージが提供する3つのexecutorインターフェイス
+
+- Executor 新しいタスクを起動するシンプルなインターフェイス
+- ExecutorService Executorのサブインターフェイス。個々のタスクとexecutorそのもののライフサイクル管理を支援する機能が追加されている。
+- ScheduledExecutorService ExecutorServiceのサブインターフェイス。未来または周期的なタスクの実行を支援する。
+
+executorオブジェクトを参照する変数は典型的に、executorクラスの型ではなく、上記3つのインターフェイスのどれかの型として定義する。
+
+## The Executor Interface
+
+Executorインターフェイスは、一般的なスレッド作成の定型ステートメントを置き換える目的で設計された、executeメソッド1つを提供する。
+
+```java
+  // rはRunnableオブジェクト
+  (new Thread(r)).start();
+
+  // 置き換え後
+  // eはExecutorオブジェクト
+  e.execute(r);
+```
+
+Threadオブジェクトを使った低レベルなスレッド生成のステートメントは、即座に新しいスレッドを生成して起動する。Executorインターフェイスの実行に依存するが、executeメソッドも同じ振る舞いをする。ただし、Runnableオブジェクトを実行するために、既存のワーカー スレッドを使おうとする。あるいは、利用可能になるワーカー スレッドのキューにRunnableオブジェクトを格納する。
+
+## The ExecutorService Interface
+
+ExecutorServiceインターフェイスは、submitメソッドでexuecuteメソッドを補完する。submitメソッドはexecuteメソッドと似たような振る舞いをするが、executeメソッドよりも多目的に使える。submitメソッドはRunnableオブジェクトだけでなくCallableオブジェクトも引数として指定できる。Callableオブジェクトは値を返すことができる。submitメソッドはFutureオブジェクトを返す。FutureオブジェクトはCallableオブジェクトの戻り値を取得するために使われる。また、CallableオブジェクトとRunnableオブジェクト両方の状態を管理するために使われる。
+
+ExecutorServiceはまた、大量のCallableオブジェクトを処理するためのメソッドを提供する。最後に、ExecutorServiceはexecutorのシャットダウンを管理する多くのメソッドを提供する。即座にシャットダウンできるようにするため、タスクは中断を適切に処理したほうがいい。
+
+## The ScheduledExecutorService Interface
+
+ScheduledExecutorServiceインターフェイスは、scheduleメソッドで親であるExecutorServiceのメソッドを補完する。scheduleメソッドは、指定した遅延時間の後でRunnableまたはCallableオブジェクトのタスクを実行する。加えて、このインターフェイスは指定されたタスクを繰り替えし、指定した間隔で実行するscheduleAtFixedRateやscheduleWithFixedDelayメソッドを定義している。

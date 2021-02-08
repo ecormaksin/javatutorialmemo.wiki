@@ -1,0 +1,11 @@
+# Environment Variables
+
+## Passing Environment Variables to New Processes
+
+Javaアプリケーションが新しいプロセスを生成するためにProcessBuilderオブジェクトを使う時、新しいプロセスに渡される環境変数のセットはアプリケーションの仮想マシンプロセスに渡されるものと同じ。アプリケーションはこのセットをProcessBuilder.environmentを使って変更できる。
+
+## Platform Dependency Issues
+
+環境変数はシステムが異なると実装方法も多くの点で微妙な違いがある。例えば、Windowsは環境変数名の大文字・小文字を無視するが、UNIXは無視しない。環境変数の使われ方も同じように違う。例えば、Windowsではユーザー名をUSERNAMEという環境変数で提供しているが、UNIXはUSERやLOGNAMEで提供している。
+
+移植性を最大化するために、システム プロパティーで利用可能なものを環境変数で参照してはいけない。例えば、オペレーティング システムがユーザー名を提供している場合、常にシステム プロパティー user.name が利用可能。

@@ -206,6 +206,7 @@
   * [[Collections Interfaces]]
     * [[The Collection Interface]]
     * [[The Set Interface]]
+    * [[The List Interface]]
     * [[The Queue Interface]]
     * [[The Map Interface]]
     * [[Object Ordering]]
